@@ -155,6 +155,9 @@ export const ParticipantController: React.FC<Props> = ({
         let cmdOmega = 0;
 
         if (!completedRef.current && waypoints.length > 0) {
+          if (wpIdxRef.current >= waypoints.length) {
+            wpIdxRef.current = waypoints.length - 1;
+          }
           const [tx, tz] = waypoints[wpIdxRef.current];
           const dist = Math.hypot(tx - curPos.x, tz - curPos.z);
 

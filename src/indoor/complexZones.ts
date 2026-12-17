@@ -362,7 +362,12 @@ export const INDOOR_WINGS: Record<IndoorWingId, IndoorWingDef> = {
     bounds: { minX: 95, maxX: 140, minZ: 75, maxZ: 100 },
     spawn: { x: 98, y: 0.15, z: 88, headingDeg: 0 },
     ceilingHeightM: 4.0,
-    floors: [{ id: 'haz-fl', x: 117.5, y: 0, z: 87.5, w: 45, d: 25, color: '#cccfc9' }],
+    floors: [
+      { id: 'haz-fl-w', x: 101.6, y: 0, z: 87.5, w: 13.2, d: 25, color: '#cccfc9' },
+      { id: 'haz-fl-e', x: 125.9, y: 0, z: 87.5, w: 28.2, d: 25, color: '#cccfc9' },
+      { id: 'haz-fl-n', x: 110, y: 0, z: 80.75, w: 3.6, d: 11.5, color: '#cccfc9' },
+      { id: 'haz-fl-s', x: 110, y: 0, z: 94.75, w: 3.6, d: 10.5, color: '#cccfc9' },
+    ],
     ramps: [{ id: 'haz-ramp-1', x: 128, y: 0.3, z: 80, w: 4.2, d: 2.4, slopeRad: 0.15 }],
     obstacles: [
       wall('haz-e', 'Test Area East Wall', 139.6, 87.5, 0.8, 25, 4.0),

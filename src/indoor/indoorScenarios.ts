@@ -149,4 +149,15 @@ export const INDOOR_SCENARIOS: IndoorScenarioDef[] = [
     initialFailedSensors: ['upper_ultrasonic'],
     expectedOutcome: 'Overhead zone becomes UNKNOWN; hardware fault haptic & audio active.',
   },
+  {
+    id: 's13_randomized_combination',
+    number: 13,
+    title: '13. Multi-Obstacle Combination',
+    wingId: 'public_concourse',
+    description: 'Combined static table, chairs, wall protrusion, and crossing pedestrians resolved via Global NavMesh + DWA.',
+    spawn: { x: 52, y: 0.15, z: 72, headingDeg: 0 },
+    waypoints: [[68, 75], [82, 73]],
+    defaultWalkingSpeedMps: 1.0,
+    expectedOutcome: 'Two-level planner navigates around combined static & dynamic hazards without scenario scripts.',
+  },
 ];

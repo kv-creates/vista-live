@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
+import * as THREE from 'three';
 import { CrowdSimulationEngine } from '../core/crowd/CrowdSimulationEngine';
 import { RecoveryStateMachine } from '../core/navigation/RecoveryStateMachine';
 import { StuckDetectionService } from '../core/navigation/StuckDetectionService';
@@ -35,6 +36,45 @@ interface Props {
   recoveryMachine: RecoveryStateMachine;
   onTelemetry: (t: ParticipantTelemetry) => void;
   onSyncPedestrians: (obs: WorldObstacle[]) => void;
+}
+
+function createTerrazzoTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#e2e0d8';
+  ctx.fillRect(0, 0, 256, 256);
+  // Subtle architectural tile grid
+  ctx.strokeStyle = 'rgba(130, 134, 130, 0.22)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 256; i += 64) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 256);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(256, i);
+    ctx.stroke();
+  }
+  // Fine terrazzo aggregate flecks
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 240; i++) {
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(165, 162, 152, 0.28)' : 'rgba(255, 253, 248, 0.35)';
+    ctx.fillRect(rand() * 254, rand() * 254, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 12);
+  return tex;
 }
 
 export const IndoorComplex3D: React.FC<Props> = ({
@@ -73,11 +113,13 @@ export const IndoorComplex3D: React.FC<Props> = ({
     [streamedWings]
   );
 
+  const floorTexture = useMemo(() => createTerrazzoTexture(), []);
+
   return (
     <>
-      {/* Continuous Sub-Floor Structural Slab */}
+      {/* Sub-Floor Safety Catch Slab below stairwell depth (-1.7m) */}
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[80, 0.25, 60]} position={[70, -0.25, 50]} />
+        <CuboidCollider args={[80, 0.25, 60]} position={[70, -1.95, 50]} />
       </RigidBody>
 
       {/* Streamed Indoor Wings */}
@@ -95,7 +137,12 @@ export const IndoorComplex3D: React.FC<Props> = ({
                 <CuboidCollider args={[f.w / 2, 0.08, f.d / 2]} position={[f.x, f.y - 0.08, f.z]} />
                 <mesh position={[f.x, f.y - 0.04, f.z]} receiveShadow castShadow={f.y > 0.5}>
                   <boxGeometry args={[f.w, 0.08, f.d]} />
-                  <meshStandardMaterial color={f.color} roughness={0.62} metalness={0.04} />
+                  <meshStandardMaterial
+                    color={f.color}
+                    map={floorTexture ?? undefined}
+                    roughness={0.58}
+                    metalness={0.04}
+                  />
                 </mesh>
               </RigidBody>
             ))}
@@ -173,7 +220,7 @@ export const IndoorComplex3D: React.FC<Props> = ({
               </RigidBody>
             ))}
 
-            {/* Indoor Obstacles + Fitted Rapier Colliders */}
+            {/* Indoor Obstacles + Fitted Rapier Colliders (rotated around obstacle center) */}
             <ObstacleModels3D obstacles={wing.obstacles} />
             {wing.obstacles.map((o) => {
               if (o.category === 'ground_hazard') return null;
@@ -183,26 +230,24 @@ export const IndoorComplex3D: React.FC<Props> = ({
                   key={`col-${o.id}`}
                   type="fixed"
                   colliders={false}
+                  position={[o.x, o.elevationM + h / 2, o.y]}
                   rotation={[0, o.angleRad ? -o.angleRad : 0, 0]}
                 >
-                  <CuboidCollider
-                    args={[o.width / 2, h / 2, o.height / 2]}
-                    position={[o.x, o.elevationM + h / 2, o.y]}
-                  />
+                  <CuboidCollider args={[o.width / 2, h / 2, o.height / 2]} />
                 </RigidBody>
               );
             })}
 
-            {/* Indoor BLE / NFC Landmark Pillars */}
+            {/* Overhead BLE / NFC Waypoint Plaques (replaces scattered floor poles) */}
             {wing.landmarks.map((lm) => (
-              <group key={lm.id} position={[lm.x, 0, lm.z]}>
-                <mesh position={[0, 0.6, 0]} castShadow>
-                  <cylinderGeometry args={[0.07, 0.09, 1.2, 12]} />
-                  <meshStandardMaterial color="#465259" metalness={0.5} roughness={0.35} />
+              <group key={lm.id} position={[lm.x, Math.min(2.65, wing.ceilingHeightM - 0.45), lm.z]}>
+                <mesh castShadow>
+                  <boxGeometry args={[0.38, 0.14, 0.06]} />
+                  <meshStandardMaterial color="#2b343a" metalness={0.35} roughness={0.4} />
                 </mesh>
-                <mesh position={[0, 1.22, 0]}>
-                  <boxGeometry args={[0.18, 0.18, 0.04]} />
-                  <meshStandardMaterial color="#79C8CE" emissive="#79C8CE" emissiveIntensity={0.65} />
+                <mesh position={[0, -0.05, 0.032]}>
+                  <boxGeometry args={[0.26, 0.025, 0.008]} />
+                  <meshStandardMaterial color="#79C8CE" emissive="#79C8CE" emissiveIntensity={0.55} />
                 </mesh>
               </group>
             ))}

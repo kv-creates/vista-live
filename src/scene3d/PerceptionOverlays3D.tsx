@@ -143,17 +143,22 @@ export const PerceptionOverlays3D: React.FC<Props> = ({
                 <meshBasicMaterial color={color} wireframe transparent opacity={0.48} />
               </mesh>
 
-              {/* Ground highlight ring */}
-              <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry
-                  args={[
-                    Math.max(trk.width, trk.height) * 0.55,
-                    Math.max(trk.width, trk.height) * 0.62,
-                    28,
+              {/* Fitted rectangular footprint perimeter (replaces arbitrary circular floor rings) */}
+              {trk.objectClass !== 'wall' && (
+                <Line
+                  points={[
+                    [-trk.width / 2, 0.025, -trk.height / 2],
+                    [trk.width / 2, 0.025, -trk.height / 2],
+                    [trk.width / 2, 0.025, trk.height / 2],
+                    [-trk.width / 2, 0.025, trk.height / 2],
+                    [-trk.width / 2, 0.025, -trk.height / 2],
                   ]}
+                  color={color}
+                  lineWidth={isCritical ? 2.2 : 1.4}
+                  transparent
+                  opacity={0.72}
                 />
-                <meshBasicMaterial color={color} transparent opacity={0.65} side={2} />
-              </mesh>
+              )}
 
               {/* Predicted Velocity Trajectory Line for Moving Objects */}
               {layers.predictedTrajectories && (Math.abs(trk.vx) > 0.08 || Math.abs(trk.vy) > 0.08) && (
