@@ -1,52 +1,76 @@
-# VISTA LIVE 3.0 — Indoor Digital Twin Simulation
+# VISTA LIVE — Indoor Mobility Digital Twin
 
-**OVERCLOCK 2027 | National-Level Hardware Hackathon | Domain 5: Healthcare & Assistive Technology | PS-02**
+**OVERCLOCK 2027 · Domain 5: Healthcare & Assistive Technology · PS-02**
 
-> **"Real-time environmental intelligence for safer indoor mobility."**
+VISTA LIVE is a real-time, 3D indoor mobility simulation that explores how environmental perception, obstacle prediction, route accessibility and non-visual feedback can support safer independent movement for people with visual impairments.
 
-**VISTA LIVE 3.0** (*Vision Intelligence, Spatial Tracking and Assistance*) is an offline-first 3D indoor digital twin and predictive mobility simulation built with **Three.js**, **React Three Fiber**, **Rapier Physics (`@react-three/rapier`)**, **Recast Navigation WASM (`recast-navigation`)**, and **rigged GLB humanoid avatars**.
+<https://kv-creates.github.io/vista-live/>
 
----
+> **Demonstration scope:** This repository contains a software simulation. Sensor observations and edge-perception behaviour are simulated; no physical camera, Raspberry Pi, ESP32, ultrasonic sensor or haptic device is connected. The prototype has not been validated in real-world trials and is intended to complement—not replace—a white cane and established orientation-and-mobility skills.
 
-## Round 1 Scope & Honesty Statement
+## What the simulation demonstrates
 
-- This submission is a **software simulation**—no physical Raspberry Pi, ESP32-S3, camera, or ultrasonic hardware is manufactured or connected.
-- Camera perception is a **synthetic edge-AI detector abstraction**, and real-world trials with visually impaired participants remain unvalidated.
-- VISTA LIVE **complements** a conventional white cane and never replaces orientation-and-mobility (O&M) skills.
+- **Indoor digital twin:** connected indoor spaces with corridors, open areas, furniture, glass, overhead obstructions and floor hazards.
+- **Perception loop:** synthetic camera and range-sensor observations feed object tracking and a local occupancy representation.
+- **Predictive mobility:** trajectory candidates account for mapped static geometry and perceived moving objects, with clearance checks and obstacle avoidance.
+- **Pedestrian behaviour:** route-following agents use local yielding, neighbour avoidance, collision resolution and stuck recovery.
+- **Accessibility and safety:** route-clearance estimates, unknown-area warnings, drop-off alerts, graded risk states and simulated audio/haptic cues.
+- **Scenario-based evaluation:** repeatable test scenarios and regression tests exercise perception, tracking, planning and safety behaviour.
 
----
+## Run locally
 
-## Installation & Running
+Requirements: **Node.js 22** and npm.
 
 ```bash
-npm install
-npm run dev        # Launch VISTA LIVE 3.0 Indoor Digital Twin Console
-npm run test:run   # Run Vitest unit, physics, walkability & scenario tests (20 tests)
-npm run build      # TypeScript check + Vite production bundle
-npm run benchmarks # Export deterministic simulation benchmark CSVs
+git clone https://github.com/kv-creates/vista-live.git
+cd vista-live
+npm ci
+npm run dev
 ```
 
+Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+## Verify the project
+
+```bash
+npm run test:run   # Run the Vitest regression suite
+npm run build      # TypeScript project build and Vite production bundle
+```
+
+Optional engineering utilities:
+
+```bash
+npm run benchmarks
+npm run generate:diagrams
+npm run generate:reports
+```
+
+## GitHub Pages deployment
+
+Deployment is automated through GitHub Actions:
+
+1. **CI** runs on pushes and pull requests targeting `main` or `master`. It installs dependencies, runs tests and builds the app.
+2. **Deploy to GitHub Pages** runs after a push to `main` (or via manual workflow dispatch), builds the production bundle and publishes `dist/`.
+3. In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+
+The deploy workflow supplies `VITE_BASE_PATH=/<repository-name>/`, so Vite assets and GLB models resolve correctly under the project Pages URL.
+
+Live demo: <https://kv-creates.github.io/vista-live/>
+
+For troubleshooting and manual verification, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Engineering notes
+
+- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Algorithms](docs/ALGORITHMS.md)
+- [Bug audit](docs/BUG_AUDIT.md)
+- [Testing and results](docs/TESTING_AND_RESULTS.md)
+- [Asset credits](docs/ASSET_CREDITS.md)
+
+## Technology
+
+React · TypeScript · Vite · Three.js · React Three Fiber · Rapier · Recast Navigation · Vitest
+
 ---
 
-## 140m × 100m 2-Level Indoor Architectural Complex (7 Connected Wings)
-
-1. **A. Central University Atrium** — 7.5m skylight hall, Level-2 interior mezzanine balcony, glass elevator core, reception desk, benches, directory signboard.
-2. **B. Academic Wing** — Long corridors, classrooms, wooden chairs, wall protrusions, open cupboard door (`1.48m–2.08m`), hanging signs.
-3. **C. Library Wing** — Transparent glass entrance, reading tables, and bookshelf stacks (`0.45m` narrow gap vs `1.40m` accessible aisle).
-4. **D. Electronics Laboratory 204** — Workbenches, lab chairs, overhead power busway, Lab 204 NFC landmark.
-5. **E. Hospital / Healthcare Wing** — Reception hall, patient waiting benches, moving medical supply trolley, clinical staff & crossing pedestrians.
-6. **F. Public Indoor Concourse** — Skylight concourse, glass shopfront partition, food court, multi-pedestrian crowd.
-7. **G. Dedicated Hazard Testing Area** — Descending staircase, floor opening, ramp, glass door, acoustic soft curtain, `48°` angled wall, open cupboard.
-
-Includes **5 Indoor Presets** (`University Complex`, `Hospital Wing`, `Library Wing`, `Public Concourse`, `Hazard & Transit Bay`) and **12 Indoor Test Scenarios**.
-
----
-
-## Engineering Documentation
-
-- [docs/BUG_AUDIT.md](docs/BUG_AUDIT.md)
-- [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md)
-- [docs/ALGORITHMS.md](docs/ALGORITHMS.md)
-- [docs/TESTING_AND_RESULTS.md](docs/TESTING_AND_RESULTS.md)
-- [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md)
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+VISTA LIVE is a research and hackathon demonstration, not a certified mobility or medical device. Never rely on this simulation as a substitute for a white cane, mobility training or appropriate human assistance.

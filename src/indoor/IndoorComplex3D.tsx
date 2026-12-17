@@ -99,17 +99,25 @@ export const IndoorComplex3D: React.FC<Props> = ({
   onTelemetry,
   onSyncPedestrians,
 }) => {
-  // Stream nearby wings for smooth laptop FPS
+  // Re-evaluate streamed wings in 10m cells instead of on every telemetry frame.
+  // This avoids rebuilding pedestrian/obstacle arrays continuously while still
+  // refreshing the nearby environment as the participant moves through the complex.
+  const streamAnchorX = Math.floor(participantPos.x / 10) * 10 + 5;
+  const streamAnchorZ = Math.floor(participantPos.z / 10) * 10 + 5;
   const streamedWings = useMemo(() => {
     return INDOOR_WING_LIST.filter((w) => {
       const cx = (w.bounds.minX + w.bounds.maxX) / 2;
       const cz = (w.bounds.minZ + w.bounds.maxZ) / 2;
-      return Math.hypot(cx - participantPos.x, cz - participantPos.z) < 95 || w.id === activeWing.id;
+      return Math.hypot(cx - streamAnchorX, cz - streamAnchorZ) < 95 || w.id === activeWing.id;
     });
-  }, [participantPos.x, participantPos.z, activeWing.id]);
+  }, [streamAnchorX, streamAnchorZ, activeWing.id]);
 
   const activePedestrians = useMemo(
     () => streamedWings.flatMap((w) => w.pedestrians),
+    [streamedWings]
+  );
+  const streamedObstacles = useMemo(
+    () => streamedWings.flatMap((w) => w.obstacles),
     [streamedWings]
   );
 
@@ -288,7 +296,7 @@ export const IndoorComplex3D: React.FC<Props> = ({
       {/* Animated Pedestrian Agents */}
       <PedestrianCrowd3D
         pedestrians={activePedestrians}
-        staticObstacles={activeWing.obstacles}
+        staticObstacles={streamedObstacles}
         participantPos={participantPos}
         generationId={generationId}
         running={running}

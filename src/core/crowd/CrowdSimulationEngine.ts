@@ -385,32 +385,76 @@ export class CrowdSimulationEngine {
     nz: number,
     obstacles: WorldObstacle[]
   ): { x: number; z: number; collided: boolean } {
-    let rx = nx;
-    let rz = nz;
+    const startX = agent.x;
+    const startZ = agent.z;
+    let rx = startX;
+    let rz = startZ;
     let collided = false;
-    const r = agent.bodyRadiusM;
+    let firstBlocker: WorldObstacle | undefined;
+    const radius = agent.bodyRadiusM;
+    const dx = nx - startX;
+    const dz = nz - startZ;
+    const distance = Math.hypot(dx, dz);
+    const steps = Math.max(1, Math.ceil(distance / Math.max(0.05, radius * 0.4)));
 
-    for (const o of obstacles) {
-      if (o.category === 'overhead') continue;
-      const halfW = o.width / 2 + r;
-      const halfH = o.height / 2 + r;
-      const dx = rx - o.x;
-      const dz = rz - o.y;
-
-      if (Math.abs(dx) < halfW && Math.abs(dz) < halfH) {
-        collided = true;
-        agent.collisionCount += 1;
-        agent.lastCollisionNote = o.label;
-        const penX = halfW - Math.abs(dx);
-        const penZ = halfH - Math.abs(dz);
-        if (penX < penZ) {
-          rx += dx >= 0 ? penX : -penX;
-          agent.vx = 0;
-        } else {
-          rz += dz >= 0 ? penZ : -penZ;
-          agent.vz = 0;
-        }
+    const overlaps = (x: number, z: number, obstacle: WorldObstacle): boolean => {
+      if (obstacle.category === 'overhead' || obstacle.width <= 0 || obstacle.height <= 0) {
+        return false;
       }
+      const closestX = Math.max(obstacle.x - obstacle.width / 2, Math.min(x, obstacle.x + obstacle.width / 2));
+      const closestZ = Math.max(obstacle.y - obstacle.height / 2, Math.min(z, obstacle.y + obstacle.height / 2));
+      const ox = x - closestX;
+      const oz = z - closestZ;
+      return ox * ox + oz * oz < radius * radius - 1e-8;
+    };
+
+    const isClear = (x: number, z: number): boolean =>
+      obstacles.every((obstacle) => !overlaps(x, z, obstacle));
+
+    for (let step = 1; step <= steps; step++) {
+      const targetX = startX + (dx * step) / steps;
+      const targetZ = startZ + (dz * step) / steps;
+
+      if (isClear(targetX, targetZ)) {
+        rx = targetX;
+        rz = targetZ;
+        continue;
+      }
+
+      collided = true;
+      firstBlocker ??= obstacles.find((obstacle) => overlaps(targetX, targetZ, obstacle));
+
+      // Resolve on the dominant travel axis first, then try the other axis.
+      // This preserves wall/table sliding instead of pinning the agent at corners.
+      const tryX = (): void => {
+        if (isClear(targetX, rz)) {
+          rx = targetX;
+        } else {
+          agent.vx = 0;
+          firstBlocker ??= obstacles.find((obstacle) => overlaps(targetX, rz, obstacle));
+        }
+      };
+      const tryZ = (): void => {
+        if (isClear(rx, targetZ)) {
+          rz = targetZ;
+        } else {
+          agent.vz = 0;
+          firstBlocker ??= obstacles.find((obstacle) => overlaps(rx, targetZ, obstacle));
+        }
+      };
+
+      if (Math.abs(dx) >= Math.abs(dz)) {
+        tryX();
+        tryZ();
+      } else {
+        tryZ();
+        tryX();
+      }
+    }
+
+    if (collided) {
+      agent.collisionCount += 1;
+      agent.lastCollisionNote = firstBlocker?.label ?? 'Static obstacle';
     }
 
     return { x: rx, z: rz, collided };

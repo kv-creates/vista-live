@@ -34,8 +34,22 @@ export const PedestrianCrowd3D: React.FC<Props> = ({
   const obsRef = useRef(staticObstacles);
   obsRef.current = staticObstacles;
 
+  // Depend on the pedestrian configuration, not the array identity. The streamed
+  // wing list can be recreated during React renders while the actual routes stay the same.
+  const pedestrianConfigKey = JSON.stringify(
+    pedestrians.map((p) => ({
+      id: p.id,
+      label: p.label,
+      waypoints: p.waypoints,
+      speedMps: p.speedMps,
+      variant: p.variant,
+      tintColor: p.tintColor,
+    }))
+  );
+
   useEffect(() => {
     accumulatorRef.current.reset();
+    syncTimerRef.current = 0;
     crowdEngine.reset(
       pedestrians.map((p) => ({
         id: p.id,
@@ -45,7 +59,7 @@ export const PedestrianCrowd3D: React.FC<Props> = ({
         loopRoute: true,
       }))
     );
-  }, [pedestrians, generationId, crowdEngine]);
+  }, [pedestrianConfigKey, generationId, crowdEngine]);
 
   useFrame((_, delta) => {
     if (running) {
@@ -102,6 +116,7 @@ export const PedestrianCrowd3D: React.FC<Props> = ({
             key={`${generationId}-${p.id}`}
             ref={(el) => {
               if (el) groupRefs.current.set(p.id, el);
+              else groupRefs.current.delete(p.id);
             }}
             position={[sx, 0, sz]}
           >

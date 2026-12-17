@@ -171,9 +171,10 @@ export const ParticipantController: React.FC<Props> = ({
 
           if (!completedRef.current) {
             const [curTx, curTz] = waypoints[wpIdxRef.current];
-            // Known architectural walls only (not hidden furniture!) + perceived/tracked obstacles
-            const wallsOnly = obstaclesRef.current.filter(
-              (o) => o.objectClass === 'wall' || o.objectClass === 'wall_protrusion' || o.objectClass === 'pillar'
+            // The indoor digital twin provides a static floor-plan prior for walls AND mapped
+            // furniture. Perceived tracks remain responsible for moving/unmapped objects.
+            const mappedStaticObstacles = obstaclesRef.current.filter(
+              (o) => o.category === 'static' || o.category === 'ground_hazard'
             );
 
             const plan = dwaRef.current.plan({
@@ -185,7 +186,7 @@ export const ParticipantController: React.FC<Props> = ({
               targetX: curTx,
               targetZ: curTz,
               desiredMaxSpeedMps: walkingSpeedMps,
-              architecturalWalls: wallsOnly,
+              architecturalWalls: mappedStaticObstacles,
               perceivedTracks: tracksRef.current,
               dropoffBlocked: dropoffRef.current,
             });

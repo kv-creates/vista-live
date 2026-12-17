@@ -1,16 +1,68 @@
-# GitHub & GitHub Pages Deployment Guide
+# GitHub Pages deployment
 
-## 1. Automated Workflows Included
-- **CI (`.github/workflows/ci.yml`)**: Runs `npm ci`, `npm run test:run`, and `npm run build` on every push/PR.
-- **GitHub Pages (`.github/workflows/deploy.yml`)**: Builds the Vite bundle with `VITE_BASE_PATH=/<repo-name>/` and deploys `dist/` via `actions/deploy-pages@v4`.
+VISTA LIVE uses GitHub Actions to test, build and publish the Vite application. There is no need to commit a generated `dist/` folder or use the legacy `gh-pages` branch.
 
-## 2. Publishing Steps
+## Workflows
+
+### Continuous integration — `.github/workflows/ci.yml`
+
+Runs on pushes and pull requests targeting `main` or `master`:
+
+1. Checks out the repository.
+2. Sets up Node.js 22 and npm caching.
+3. Runs `npm ci`.
+4. Runs `npm run test:run`.
+5. Runs `npm run build` (TypeScript project build plus Vite production build).
+
+### GitHub Pages — `.github/workflows/deploy.yml`
+
+Runs on pushes to `main` and on manual dispatch:
+
+1. Installs locked dependencies with `npm ci`.
+2. Builds with `VITE_BASE_PATH=/<repository-name>/`.
+3. Uploads the `dist/` directory as a Pages artifact.
+4. Publishes it using `actions/deploy-pages`.
+
+The workflow declares the required `contents: read`, `pages: write` and `id-token: write` permissions. The Vite base path is also used by GLB model loading through `import.meta.env.BASE_URL`.
+
+## One-time repository setting
+
+In **GitHub → kv-creates/vista-live → Settings → Pages → Build and deployment**:
+
+- Set **Source** to **GitHub Actions**.
+- Do not select **Deploy from a branch**.
+
+The published site is:
+
+<https://kv-creates.github.io/vista-live/>
+
+## Deploy an update
+
+Push or merge a change into `main`. GitHub Actions starts the CI and Pages workflows automatically.
+
+To deploy without a new push, open **Actions → Deploy to GitHub Pages → Run workflow**, select `main`, and start it.
+
+## Verify a release
+
+1. Open the repository's **Actions** tab.
+2. Confirm the **CI** run completed successfully. The test and build steps must both pass.
+3. Confirm **Deploy to GitHub Pages** completed successfully, including both the build and deploy jobs.
+4. Open <https://kv-creates.github.io/vista-live/> and hard-refresh the page.
+
+## Troubleshooting
+
+- **404 page:** confirm Pages **Source** is set to **GitHub Actions**, and confirm the deployment workflow completed successfully.
+- **Blank page or missing assets:** ensure the Pages build uses the repository base path. The checked-in deploy workflow sets `VITE_BASE_PATH` automatically; do not remove that environment variable.
+- **Models fail to load:** keep model paths relative to `import.meta.env.BASE_URL` (as in `src/game/character/RiggedHumanGLB.tsx`) and ensure the GLB files remain under `public/models/`.
+- **CI fails:** open the failed job in Actions and inspect the first failing step. Resolve the test or TypeScript error before treating the site as released.
+
+## Local production check
+
 ```bash
-git init
-git add .
-git commit -m "VISTA LIVE 2.0: 3D Rapier Physics + Recast NavMesh + Rigged GLB Campus"
-git branch -M main
-git remote add origin https://github.com/<your-username>/vista-live.git
-git push -u origin main
+npm ci
+npm run test:run
+npm run build
+npm run preview
 ```
-Then enable **Settings → Pages → Source: GitHub Actions** in your repository.
+
+The preview command serves the generated production bundle locally. GitHub Pages itself is deployed by the workflow, not by `vite preview`.
