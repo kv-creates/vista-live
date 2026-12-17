@@ -102,7 +102,6 @@ export class DwaLocalPlanner {
       z,
       yawRad,
       currentSpeedMps,
-      currentOmegaRad,
       targetX,
       targetZ,
       desiredMaxSpeedMps,
@@ -174,9 +173,6 @@ export class DwaLocalPlanner {
 
     for (const trk of perceivedTracks) {
       if (trk.visibilityStatus === 'lost' || trk.category === 'overhead') continue;
-
-      // A mapped static chair/table/etc. is already represented by the floor-plan
-      // obstacle. Avoid inflating the same object twice when perception also tracks it.
       const alreadyMapped =
         trk.category === 'static' &&
         architecturalWalls.some(
@@ -186,7 +182,6 @@ export class DwaLocalPlanner {
             Math.hypot(o.x - trk.x, o.y - trk.y) < 0.35
         );
       if (alreadyMapped) continue;
-
       if (
         !Number.isFinite(trk.x) ||
         !Number.isFinite(trk.y) ||
@@ -195,7 +190,6 @@ export class DwaLocalPlanner {
         trk.width <= 0 ||
         trk.height <= 0
       ) continue;
-
       const isDyn = trk.category === 'dynamic' && Math.hypot(trk.vx, trk.vy) > 0.18;
       const dynPad = isDyn ? 0.35 : 0;
       inflatedObstacles.push({
@@ -214,9 +208,7 @@ export class DwaLocalPlanner {
 
     const maxV = Math.min(desiredMaxSpeedMps, this.config.maxSpeedMps);
     const vSamples = [0.3 * maxV, 0.65 * maxV, maxV];
-    const maxOmega = this.config.maxAngularVelRad;
-    const omegaSamples = [-1, -0.75, -0.52, -0.32, -0.16, 0, 0.16, 0.32, 0.52, 0.75, 1]
-      .map((scale) => Number((scale * maxOmega).toFixed(3)));
+    const omegaSamples = [-2.2, -1.65, -1.15, -0.7, -0.35, 0, 0.35, 0.7, 1.15, 1.65, 2.2];
 
     const candidates: DwaCandidate[] = [];
     let bestCandidate: DwaCandidate | null = null;
@@ -230,7 +222,6 @@ export class DwaLocalPlanner {
           yawRad,
           v,
           omega,
-          currentOmegaRad,
           targetX,
           targetZ,
           inflatedObstacles,
@@ -244,20 +235,29 @@ export class DwaLocalPlanner {
     }
 
     if (!bestCandidate) {
-      // If forward trajectories are blocked but the current footprint is clear,
-      // turn in place rather than creeping into a table or wall while searching.
-      const currentFootprintClear = inflatedObstacles.every(
-        (obs) => signedAabbClearance(x, z, obs.x, obs.z, obs.halfW, obs.halfD) > 0.02
-      );
-      if (currentFootprintClear) {
-        for (const testSign of [this.lastPreferredTurnSign || 1, -(this.lastPreferredTurnSign || 1)]) {
-          const testYaw = yawRad + testSign * 0.85;
-          if (Math.abs(normalizeAngle(testYaw - goalHeading)) > 1.1) continue;
+      // Check if rotating in place toward a diagonal passage that still makes net forward progress
+      for (const testSign of [this.lastPreferredTurnSign || 1, -(this.lastPreferredTurnSign || 1)]) {
+        const testYaw = yawRad + testSign * 0.85;
+        if (Math.abs(normalizeAngle(testYaw - goalHeading)) > 1.1) continue;
+        let rayClear = true;
+        for (const d of [0.7, 1.3, 1.9]) {
+          const px = x + Math.cos(testYaw) * d;
+          const pz = z + Math.sin(testYaw) * d;
+          if (
+            inflatedObstacles.some(
+              (obs) => Math.abs(px - obs.x) < obs.halfW && Math.abs(pz - obs.z) < obs.halfD
+            )
+          ) {
+            rayClear = false;
+            break;
+          }
+        }
+        if (rayClear) {
           this.lastPreferredTurnSign = testSign;
-          this.pushTimeline('Forward path blocked -> safe in-place reorientation');
+          this.pushTimeline('Rotating in place toward clear diagonal passage');
           return {
-            cmdSpeedMps: 0,
-            cmdOmegaRadPerSec: testSign * Math.min(1.4, maxOmega),
+            cmdSpeedMps: 0.2,
+            cmdOmegaRadPerSec: testSign * 1.6,
             pathBlocked: false,
             statusMessage: 'Rotating toward clear passage',
             chosenCandidate: null,
@@ -341,56 +341,49 @@ export class DwaLocalPlanner {
     yaw0: number,
     v: number,
     omega: number,
-    currentOmegaRad: number,
     targetX: number,
     targetZ: number,
     inflatedObstacles: DwaPlanResult['inflatedObstacles'],
     perceivedTracks: TrackedObject[]
   ): DwaCandidate {
-    const steps = Math.max(1, Math.ceil(this.config.horizonSec / this.config.simDtSec));
-    const stepDt = this.config.horizonSec / steps;
+    const steps = Math.floor(this.config.horizonSec / this.config.simDtSec);
+    const dt = this.config.simDtSec;
     const points: Array<[number, number]> = [[x0, z0]];
 
     let px = x0;
     let pz = z0;
     let pyaw = yaw0;
     let minClearanceM = 5.0;
-    const previousClearances = inflatedObstacles.map((obs) =>
-      signedAabbClearance(x0, z0, obs.x, obs.z, obs.halfW, obs.halfD)
-    );
 
     for (let s = 1; s <= steps; s++) {
-      // Sub-step by distance as well as time. This prevents a fast candidate from
-      // jumping across a narrow obstacle between two coarse prediction samples.
-      const subSteps = Math.max(1, Math.ceil(Math.abs(v) * stepDt / 0.10));
-      const subDt = stepDt / subSteps;
+      const t = s * dt;
+      pyaw += omega * dt;
+      px += Math.cos(pyaw) * v * dt;
+      pz += Math.sin(pyaw) * v * dt;
+      points.push([px, pz]);
 
-      for (let sub = 1; sub <= subSteps; sub++) {
-        const t = (s - 1) * stepDt + sub * subDt;
-        pyaw = normalizeAngle(pyaw + omega * subDt);
-        px += Math.cos(pyaw) * v * subDt;
-        pz += Math.sin(pyaw) * v * subDt;
-        points.push([px, pz]);
+      for (const obs of inflatedObstacles) {
+        let ox = obs.x;
+        let oz = obs.z;
 
-        for (let i = 0; i < inflatedObstacles.length; i++) {
-          const obs = inflatedObstacles[i];
-          let ox = obs.x;
-          let oz = obs.z;
-
-          if (obs.isDynamic) {
-            const trk = perceivedTracks.find((tr) => tr.id === obs.id);
-            if (trk) {
-              ox = trk.x + trk.vx * t;
-              oz = trk.y + trk.vy * t;
-            }
+        if (obs.isDynamic) {
+          const trk = perceivedTracks.find((tr) => tr.id === obs.id);
+          if (trk) {
+            ox = trk.x + trk.vx * t;
+            oz = trk.y + trk.vy * t;
           }
+        }
 
-          const clearance = signedAabbClearance(px, pz, ox, oz, obs.halfW, obs.halfD);
-          const previous = previousClearances[i];
+        const dx = Math.abs(px - ox) - obs.halfW;
+        const dz = Math.abs(pz - oz) - obs.halfD;
+        const clearance = Math.max(dx, dz);
 
-          // If a scene starts within the conservative safety margin, allow only
-          // motion that holds or increases clearance; never allow deeper penetration.
-          if (clearance <= 0 && clearance < previous - 0.005) {
+        if (dx < 0 && dz < 0) {
+          // If starting inside outer safety margin, allow trajectories that move outward
+          const startDx = Math.abs(x0 - ox) - obs.halfW;
+          const startDz = Math.abs(z0 - oz) - obs.halfD;
+          const movingOutward = s === 1 && Math.max(dx, dz) > Math.max(startDx, startDz);
+          if (!movingOutward) {
             return {
               vMps: v,
               omegaRadPerSec: omega,
@@ -398,14 +391,12 @@ export class DwaLocalPlanner {
               valid: false,
               score: -Infinity,
               minClearanceM: 0,
-              rejectionReason: `Intersects ${obs.id} at t=${t.toFixed(2)}s`,
+              rejectionReason: `Intersects ${obs.id} at t=${t.toFixed(1)}s`,
             };
           }
-
-          previousClearances[i] = clearance;
-          if (clearance > 0 && clearance < minClearanceM) {
-            minClearanceM = clearance;
-          }
+        }
+        if (clearance < minClearanceM) {
+          minClearanceM = clearance;
         }
       }
     }
@@ -432,7 +423,6 @@ export class DwaLocalPlanner {
     const clearanceScore = Math.min(1.5, Math.max(0, minClearanceM)) * 0.55;
     const speedScore = v * 0.85;
     const turnPenalty = Math.abs(omega) * 0.08;
-    const angularChangePenalty = Math.abs(omega - currentOmegaRad) * 0.04;
     const hysteresisBonus =
       this.lastPreferredTurnSign !== 0 && Math.sign(omega) === this.lastPreferredTurnSign
         ? 0.55
@@ -443,8 +433,7 @@ export class DwaLocalPlanner {
       headingScore * 1.2 +
       clearanceScore +
       speedScore -
-      turnPenalty -
-      angularChangePenalty +
+      turnPenalty +
       hysteresisBonus;
 
     return {
@@ -456,23 +445,6 @@ export class DwaLocalPlanner {
       minClearanceM: Number(Math.max(0, minClearanceM).toFixed(2)),
     };
   }
-}
-
-function signedAabbClearance(
-  x: number,
-  z: number,
-  centerX: number,
-  centerZ: number,
-  halfW: number,
-  halfD: number
-): number {
-  const dx = Math.abs(x - centerX) - halfW;
-  const dz = Math.abs(z - centerZ) - halfD;
-  const outsideX = Math.max(0, dx);
-  const outsideZ = Math.max(0, dz);
-  const outsideDistance = Math.hypot(outsideX, outsideZ);
-  const insideDistance = Math.min(Math.max(dx, dz), 0);
-  return outsideDistance + insideDistance;
 }
 
 function normalizeAngle(rad: number): number {
