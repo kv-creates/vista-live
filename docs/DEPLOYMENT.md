@@ -25,6 +25,10 @@ Runs on pushes to `main` and on manual dispatch:
 
 The workflow declares the required `contents: read`, `pages: write` and `id-token: write` permissions. The Vite base path is also used by GLB model loading through `import.meta.env.BASE_URL`.
 
+## Why Actions shows multiple Pages entries
+
+There are two repository-managed workflows: **CI** and **Deploy to GitHub Pages**. After the deploy workflow publishes the artifact, GitHub may also show its own **pages build and deployment** status run. That is part of GitHub Pages publishing, not a second application workflow that needs a separate YAML file. Each push can create a new run for CI and deployment.
+
 ## One-time repository setting
 
 In **GitHub → kv-creates/vista-live → Settings → Pages → Build and deployment**:
@@ -51,6 +55,7 @@ To deploy without a new push, open **Actions → Deploy to GitHub Pages → Run 
 
 ## Troubleshooting
 
+- **Blank page:** the page now shows a startup or React error panel instead of silently remaining empty. Copy the error text shown there; it identifies the first failure to fix.
 - **404 page:** confirm Pages **Source** is set to **GitHub Actions**, and confirm the deployment workflow completed successfully.
 - **Blank page or missing assets:** ensure the Pages build uses the repository base path. The checked-in deploy workflow sets `VITE_BASE_PATH` automatically; do not remove that environment variable.
 - **Models fail to load:** keep model paths relative to `import.meta.env.BASE_URL` (as in `src/game/character/RiggedHumanGLB.tsx`) and ensure the GLB files remain under `public/models/`.
