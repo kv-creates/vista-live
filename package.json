@@ -1,0 +1,46 @@
+{
+  "name": "vista-live",
+  "version": "1.0.0",
+  "description": "VISTA LIVE — Real-Time AI Environmental Perception and Predictive Mobility Simulation (OVERCLOCK 2027 PS-02)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "benchmarks": "tsx scripts/run-benchmarks.ts",
+    "generate:diagrams": "tsx scripts/generate-diagrams.ts",
+    "generate:presentation": "tsx scripts/generate-presentation.ts",
+    "generate:reports": "tsx scripts/generate-reports.ts"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/rapier": "^2.2.0",
+    "@recast-navigation/three": "^0.44.0",
+    "@types/three": "^0.187.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recast-navigation": "^0.44.0",
+    "recharts": "^3.11.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "pptxgenjs": "^4.0.1",
+    "puppeteer-core": "^26.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

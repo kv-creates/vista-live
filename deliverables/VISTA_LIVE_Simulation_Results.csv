@@ -1,0 +1,4 @@
+System,Precision_%,Recall_%,FalsePositiveRate_%,FalseNegativeRate_%,TrackingContinuity_%,DetectionLeadTime_s,CollisionWarningLeadTime_s,AlertLatency_ms,DropoffDetectionSuccess_%,SensorFailureDetection_%,FalseAlertsPerSimMin,AvgSensorCoverage_%,UpdateFrequency_Hz,TP,FP,FN,TN
+"Baseline A (Front Distance Only)",100,21.6,0,78.4,0,1.88,1.88,0.4,0,0,0,20,10,122,0,443,35
+"Baseline B (Multi-Sensor Threshold)",100,42.8,0,57.2,0,2.25,2.25,0.7,0,0,0,90,10,242,0,323,35
+"VISTA LIVE (Proposed)",97.9,89.7,31.4,10.3,55.2,3.48,1.61,0.12,100,100,11,98,10,507,11,58,24

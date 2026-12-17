@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#060b16"/>
+  <rect x="14" y="14" width="932" height="512" rx="12" fill="#0a1222" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="34" y="48" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="20" font-weight="700">VISTA LIVE — 10-Stage Real-Time Perception Pipeline</text>
+  <text x="34" y="70" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Deterministic 10 Hz Loop (100 ms Cycle Budget)</text>
+  
+    <g>
+    <rect x="40" y="130" width="155" height="65" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+    <text x="117.5" y="158.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">1. Env Capture</text>
+    <text x="117.5" y="176.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">5 Sensors + IMU + Cam</text>
+  </g>
+    <g>
+    <rect x="225" y="130" width="155" height="65" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+    <text x="302.5" y="158.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">2. Recognition</text>
+    <text x="302.5" y="176.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Synthetic BBox + Class</text>
+  </g>
+    <g>
+    <rect x="410" y="130" width="155" height="65" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="487.5" y="158.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">3. Tracking</text>
+    <text x="487.5" y="176.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Kalman State (x,y,vx,vy)</text>
+  </g>
+    <g>
+    <rect x="595" y="130" width="155" height="65" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="672.5" y="158.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">4. Distance Est.</text>
+    <text x="672.5" y="176.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">US/ToF Corrects Cam</text>
+  </g>
+    <g>
+    <rect x="780" y="130" width="145" height="65" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+    <text x="852.5" y="158.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">5. Local Map</text>
+    <text x="852.5" y="176.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Occupancy + States</text>
+  </g>
+
+    <g>
+    <rect x="780" y="290" width="145" height="65" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="852.5" y="318.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">6. Trajectory</text>
+    <text x="852.5" y="336.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">CPA & TTC Prediction</text>
+  </g>
+    <g>
+    <rect x="595" y="290" width="155" height="65" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="672.5" y="318.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">7. Risk Engine</text>
+    <text x="672.5" y="336.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">7-Tier Priority Queue</text>
+  </g>
+    <g>
+    <rect x="410" y="290" width="155" height="65" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+    <text x="487.5" y="318.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">8. Walkable Space</text>
+    <text x="487.5" y="336.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">L/C/R Clearance Rank</text>
+  </g>
+    <g>
+    <rect x="225" y="290" width="155" height="65" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+    <text x="302.5" y="318.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">9. Guidance</text>
+    <text x="302.5" y="336.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Haptic + Concise Audio</text>
+  </g>
+    <g>
+    <rect x="40" y="290" width="155" height="65" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+    <text x="117.5" y="318.5" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">10. Continuous</text>
+    <text x="117.5" y="336.5" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">10 Hz Loop Update</text>
+  </g>
+
+    <line x1="195" y1="162" x2="225" y2="162" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="380" y1="162" x2="410" y2="162" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="565" y1="162" x2="595" y2="162" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="750" y1="162" x2="780" y2="162" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="852" y1="195" x2="852" y2="290" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="780" y1="322" x2="750" y2="322" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="595" y1="322" x2="565" y2="322" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="410" y1="322" x2="380" y2="322" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="225" y1="322" x2="195" y2="322" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="117" y1="290" x2="117" y2="195" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+    
+</svg>

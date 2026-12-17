@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#060b16"/>
+  <rect x="14" y="14" width="932" height="512" rx="12" fill="#0a1222" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="34" y="48" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="20" font-weight="700">VISTA LIVE — Five-Sensor Directional Field-of-View</text>
+  <text x="34" y="70" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Top-Down Coverage (Front, Left, Right) + Vertical Coverage (Upper, Downward ToF)</text>
+  
+    <circle cx="240" cy="300" r="16" fill="#06b6d4" stroke="#cffafe" stroke-width="2"/>
+    <path d="M 240 300 L 470 230 A 240 240 0 0 1 470 370 Z" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="1.5"/>
+    <path d="M 240 300 L 370 130 A 200 200 0 0 1 435 215 Z" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <path d="M 240 300 L 435 385 A 200 200 0 0 1 370 470 Z" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="480" y="305" fill="#22d3ee" font-family="monospace" font-size="12">Front US (0 deg, 4.0m)</text>
+    <text x="425" y="150" fill="#2dd4bf" font-family="monospace" font-size="12">Left US (-35 deg, 3.2m)</text>
+    <text x="425" y="455" fill="#2dd4bf" font-family="monospace" font-size="12">Right US (+35 deg, 3.2m)</text>
+
+    <line x1="650" y1="430" x2="900" y2="430" stroke="#475569" stroke-width="3"/>
+    <circle cx="690" cy="290" r="14" fill="#06b6d4"/>
+    <path d="M 690 290 L 870 180 L 870 240 Z" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-dasharray="4 3"/>
+    <path d="M 690 290 L 790 430 L 840 430 Z" fill="rgba(239,68,68,0.22)" stroke="#ef4444"/>
+    <text x="770" y="170" fill="#fb923c" font-family="monospace" font-size="11">Upper US (Head-Level)</text>
+    <text x="775" y="455" fill="#ef4444" font-family="monospace" font-size="11">Downward ToF (Floor)</text>
+    
+</svg>

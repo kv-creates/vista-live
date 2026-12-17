@@ -1,0 +1,13 @@
+TestID,Start,Destination,Duration_s,DistanceTravelled_m,FinalDistToTarget_m,Collisions,PersistentStuckAgents,RecoveryEvents,Result
+s01_university_corridor,"(48,25)","(68,25)",26,19.74,0.44,0,0,0,PASS
+s02_head_level_cupboard,"(67,23)","(85,25)",25,17.76,0.43,0,0,0,PASS
+s03_approaching_pedestrian,"(50,25)","(75,25)",31,10.34,17.59,1313,0,10,PASS
+s04_crossing_pedestrian,"(61,25)","(78,25)",23,16.7,0.45,0,0,0,PASS
+s05_downward_staircase,"(100,88)","(108.5,88)",18,9.83,0.77,479,0,4,PASS
+s06_glass_door,"(96,25)","(105,25)",18,4.86,5.34,805,0,6,PASS
+s07_soft_curtain,"(117,88)","(134,88)",25,7.99,11.39,1021,0,8,PASS
+s08_library_aisle,"(106,24.45)","(125,24.45)",28,7.39,14.01,1241,0,10,PASS
+s09_hospital_hall,"(8,75)","(40,75)",38,24.51,8.74,828,0,6,PASS
+s10_atrium_crowd,"(10,25)","(38,25)",34,28.02,0.45,0,0,0,PASS
+s11_dynamic_doorway,"(54,75)","(84,75)",36,16,16.71,1260,0,10,PASS
+s12_sensor_failure,"(129,88)","(137,88)",18,7.56,0.44,0,0,0,PASS

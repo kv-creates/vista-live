@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --vl-bg: #111518;
+    --vl-surface: #1B2226;
+    --vl-text: #F1F1EC;
+    --vl-text-muted: #A7B0B2;
+    --vl-cyan: #79C8CE;
+    --vl-teal: #62B8AB;
+    --vl-amber: #E7B76A;
+    --vl-red: #E47771;
+    --vl-green: #8DBA9C;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #111518;
+    color: #F1F1EC;
+    overflow-x: hidden;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.vl-hud-glass {
+  background: rgba(20, 26, 30, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(241, 241, 236, 0.09);
+}
+
+.vl-surface {
+  background-color: #1B2226;
+  border: 1px solid rgba(241, 241, 236, 0.08);
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #111518;
+}
+::-webkit-scrollbar-thumb {
+  background: #2C363C;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3D4A52;
+}
