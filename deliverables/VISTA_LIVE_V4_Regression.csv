@@ -1,0 +1,21 @@
+TestCase,Category,ScenarioOrSubject,Status,MetricSummary
+TC01,Static Obstacle,Table in center path with side clearance,PASS,Goal reached; 0 collisions
+TC02,Static Obstacle,Moved table adapts trajectory automatically,PASS,Goal reached; 0 collisions
+TC03,Static Obstacle,Full-width corridor blockage honest stop,PASS,Stopped before obstacle without tunneling
+TC04,Walkability,Narrow 0.45m gap vs 1.40m aisle clearance,PASS,Narrow 0.0m remaining vs wide >0.5m
+TC05,Combined,Chair plus crossing pedestrian in same run,PASS,Goal reached; 0 collisions
+TC06,Static Obstacle,Multiple staggered obstacles (chair+table+protrusion),PASS,Goal reached; 0 collisions
+TC07,Dynamic Obstacle,Approaching pedestrian dynamic avoidance,PASS,Goal reached; 0 collisions
+TC08,Dynamic Obstacle,Moving hospital trolley/cart avoidance,PASS,Goal reached; 0 collisions
+TC09,Navigation,Doorway passage validation with participant radius,PASS,Valid smoothed route generated
+TC10,Sensing Challenge,Transparent glass door ultrasonic detection,PASS,Blocked safely before glass barrier
+TC11,Ground Hazard,Downward staircase ToF drop-off stop,PASS,Drop-off flagged; forward advance halted
+TC12,Sensor Fault,Upper ultrasonic failure degraded mode,PASS,Goal reached safely without crash
+TC13,Sensor Fault,Camera occlusion ultrasonic + DWA fallback,PASS,0 collisions in degraded mode
+TC14,Lifecycle,Rapid scenario transition generation token reset,PASS,Stale generation token invalidated
+TC15,Navigation,Unreachable closed-enclosure destination rejection,PASS,Explicitly flagged invalid/unreachable
+TC16,Physics,Fixed 1/60s timestep accumulator spike cap,PASS,Capped <=6 steps; radius >=0.24m
+TC17,Crowd RVO,Opposing pedestrian RVO separation,PASS,Minimum separation >0.35m
+TC18,Stuck Recovery,StuckDetectionService + RecoveryStateMachine,PASS,Escalated to LEVEL_1_MOVEMENT_RESET
+TC19,Determinism,Seeded randomized obstacle placement repeatability,PASS,Identical final X/Z across runs
+TC20,Scenarios,All 13 indoor scenarios and 7 architectural wings,PASS,All wings & waypoints valid

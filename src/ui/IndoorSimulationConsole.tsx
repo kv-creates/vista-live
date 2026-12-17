@@ -196,6 +196,23 @@ export const IndoorSimulationConsole: React.FC = () => {
     [telemetry.x, telemetry.z, bridge.snapshot.obstacles, hasUnknown, hasDropoff]
   );
 
+  const globalWaypoints = useMemo<Array<[number, number]>>(() => {
+    const lastWp = activeScenario.waypoints[activeScenario.waypoints.length - 1];
+    if (!lastWp) return activeScenario.waypoints;
+    const plan = sharedIndoorWalkability.analyzeRoute(
+      [activeScenario.spawn.x, 0, activeScenario.spawn.z],
+      [lastWp[0], 0, lastWp[1]],
+      INDOOR_WINGS[activeScenario.wingId].obstacles,
+      walkingSpeed,
+      false,
+      false
+    );
+    if (plan.reachable && plan.points.length >= 2) {
+      return plan.points.slice(1).map((pt) => [pt[0], pt[2]]);
+    }
+    return activeScenario.waypoints;
+  }, [activeScenario, walkingSpeed]);
+
   const routeAnalysis = useMemo(() => {
     const lastWp = activeScenario.waypoints[activeScenario.waypoints.length - 1];
     if (!lastWp) return null;
@@ -242,9 +259,9 @@ export const IndoorSimulationConsole: React.FC = () => {
           <div className="w-7 h-7 rounded-lg bg-[#62B8AB]/15 border border-[#62B8AB]/40 flex items-center justify-center">
             <Radar className="w-4 h-4 text-[#79C8CE]" />
           </div>
-          <span className="text-sm font-semibold tracking-tight">VISTA LIVE 3.0</span>
+          <span className="text-sm font-semibold tracking-tight">VISTA LIVE 4.0</span>
           <span className="hidden xl:inline text-[11px] text-[#A7B0B2]">
-            · Indoor Digital Twin
+            · Autonomous Indoor Digital Twin
           </span>
           <span
             className={`ml-1 px-2 py-0.5 rounded text-[10px] font-mono ${
@@ -354,7 +371,7 @@ export const IndoorSimulationConsole: React.FC = () => {
                 <IndoorComplex3D
                   activeWing={activeWing}
                   spawn={activeScenario.spawn}
-                  waypoints={activeScenario.waypoints}
+                  waypoints={globalWaypoints}
                   generationId={generationId}
                   running={running}
                   walkingSpeedMps={walkingSpeed}

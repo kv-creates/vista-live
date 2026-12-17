@@ -20,7 +20,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Baseline A (Front Distance Only) | 100% | 21.6% | 0% | 78.4% | 0% | 0% | 0.4 ms |
 | Baseline B (Multi-Sensor Threshold) | 100% | 42.8% | 0% | 57.2% | 0% | 0% | 0.7 ms |
-| **VISTA LIVE (Proposed)** | **97.9%** | **89.7%** | **31.4%** | **10.3%** | **100%** | **100%** | **0.07 ms** |
+| **VISTA LIVE (Proposed)** | **97.8%** | **87.1%** | **31.4%** | **12.9%** | **100%** | **100%** | **0.06 ms** |
 
 ## 4. Proposed Future Hardware & Cost Model (Indicative INR)
 - **Standalone Essential BOM Estimate**: **INR 12,880** (Raspberry Pi 5 + ESP32-S3 + 4x Ultrasonic + VL53L1X ToF + IMU + 120° Camera + Dual Haptics + BLE/NFC + 10,000 mAh Pack).

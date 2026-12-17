@@ -42,9 +42,14 @@ export const RiggedHumanGLB: React.FC<RiggedHumanProps> = ({
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        if (tintColor && mesh.material) {
+        if (mesh.material) {
           const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
-          mat.color.lerp(new THREE.Color(tintColor), 0.35);
+          // Natural matte clothing/surface PBR refinement (removes metallic mannequin sheen)
+          mat.roughness = Math.max(0.74, mat.roughness ?? 0.78);
+          mat.metalness = Math.min(0.06, mat.metalness ?? 0.04);
+          if (tintColor) {
+            mat.color.lerp(new THREE.Color(tintColor), 0.42);
+          }
           mesh.material = mat;
         }
       }
