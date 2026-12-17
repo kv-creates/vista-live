@@ -41,8 +41,8 @@ Optional engineering utilities:
 
 ```bash
 npm run benchmarks
-npm run generate:diagrams
 npm run generate:reports
+npm run stability
 ```
 
 ## GitHub Pages deployment

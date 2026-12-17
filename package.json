@@ -10,9 +10,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "benchmarks": "tsx scripts/run-benchmarks.ts",
-    "generate:diagrams": "tsx scripts/generate-diagrams.ts",
-    "generate:presentation": "tsx scripts/generate-presentation.ts",
-    "generate:reports": "tsx scripts/generate-reports.ts"
+    "generate:reports": "tsx scripts/generate-reports.ts",
+    "stability": "tsx scripts/run-stability-regression.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
